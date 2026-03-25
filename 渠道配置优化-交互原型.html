@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>渠道配置优化 - 交互原型</title>
+<style>
+:root {
+    --sidebar-bg: #001529;
+    --sidebar-width: 220px;
+    --primary-blue: #1890ff;
+    --bg-gray: #f0f2f5;
+    --header-height: 50px;
+    --success: #52c41a;
+    --warning: #faad14;
+    --danger: #ff4d4f;
+    --border-color: #d9d9d9;
+    --text-color: #333;
+    --text-secondary: #666;
+    --white: #fff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; color: var(--text-color); background: var(--bg-gray); }
+a { color: var(--primary-blue); text-decoration: none; }
+
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar { width: var(--sidebar-width); background: var(--sidebar-bg); color: #fff; flex-shrink: 0; overflow-y: auto; }
+.sidebar-logo { height: 50px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.menu-group { padding: 4px 0; }
+.menu-group-title { padding: 8px 16px; font-size: 12px; color: rgba(255,255,255,0.45); text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.menu-group-title:hover { color: rgba(255,255,255,0.65); }
+.menu-item { padding: 10px 16px 10px 28px; font-size: 13px; color: rgba(255,255,255,0.65); cursor: pointer; transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-item:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.menu-item.active { color: #fff; background: var(--primary-blue); }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.header { height: var(--header-height); background: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); z-index: 10; }
+.breadcrumb { font-size: 14px; color: var(--text-secondary); }
+.breadcrumb span { color: var(--text-color); font-weight: 500; }
+.user-info { font-size: 13px; color: var(--text-secondary); }
+
+.content { flex: 1; padding: 20px 24px; overflow-y: auto; }
+
+.filter-bar { background: var(--white); padding: 20px; border-radius: 4px; margin-bottom: 16px; }
+.filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.filter-item { display: flex; align-items: center; gap: 8px; }
+.filter-item label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+.filter-item input[type="text"], .filter-item select {
+    height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 0 8px; font-size: 13px; outline: none; transition: border 0.2s;
+}
+.filter-item input[type="text"]:focus, .filter-item select:focus { border-color: var(--primary-blue); }
+.filter-item input[type="text"] { width: 180px; }
+.filter-item select { width: 180px; appearance: auto; }
+
+.btn { height: 32px; padding: 0 16px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px; background: var(--white); color: var(--text-color); }
+.btn:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+.btn-primary { background: var(--primary-blue); color: #fff; border-color: var(--primary-blue); }
+.btn-primary:hover { background: #40a9ff; border-color: #40a9ff; color: #fff; }
+.btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.btn-success:hover { background: #73d13d; border-color: #73d13d; color: #fff; }
+
+.action-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+
+.table-wrapper { background: var(--white); border-radius: 4px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; }
+thead th { background: #fafafa; padding: 12px 16px; text-align: left; font-weight: 500; font-size: 13px; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+tbody td { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+tbody tr:hover { background: #f5f5f5; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 2px; font-size: 12px; }
+.tag-blue { background: #e6f7ff; color: #1890ff; border: 1px solid #91d5ff; }
+.tag-green { background: #f6ffed; color: #52c41a; border: 1px solid #b7eb8f; }
+.tag-orange { background: #fff7e6; color: #fa8c16; border: 1px solid #ffd591; }
+.tag-purple { background: #f9f0ff; color: #722ed1; border: 1px solid #d3adf7; }
+.tag-red { background: #fff1f0; color: #f5222d; border: 1px solid #ffa39e; }
+.tag-cyan { background: #e6fffb; color: #13c2c2; border: 1px solid #87e8de; }
+.tag-gray { background: #f5f5f5; color: #8c8c8c; border: 1px solid #d9d9d9; }
+.tag-new { background: #fff0f6; color: #eb2f96; border: 1px solid #ffadd2; }
+
+.pagination { display: flex; align-items: center; justify-content: flex-end; padding: 12px 16px; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+.page-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color); border-radius: 4px; cursor: pointer; background: var(--white); }
+.page-btn:hover { border-color: var(--primary-blue); color: var(--primary-blue); }
+.page-btn.active { border-color: var(--primary-blue); color: var(--primary-blue); }
+.page-btn.disabled { color: #d9d9d9; cursor: not-allowed; }
+
+/* Modal */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.45); z-index: 1000; display: none; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--white); border-radius: 8px; width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid #f0f0f0; }
+.modal-header h3 { font-size: 16px; font-weight: 500; }
+.modal-close { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #999; font-size: 18px; border: none; background: none; border-radius: 4px; }
+.modal-close:hover { background: #f5f5f5; color: #333; }
+.modal-body { padding: 24px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 24px; border-top: 1px solid #f0f0f0; }
+
+.form-item { margin-bottom: 20px; }
+.form-item:last-child { margin-bottom: 0; }
+.form-label { display: flex; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--text-color); }
+.form-label .required { color: var(--danger); margin-right: 4px; }
+.form-input { width: 100%; height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 0 12px; font-size: 13px; outline: none; transition: border 0.2s; }
+.form-input:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 2px rgba(24,144,255,0.2); }
+.form-input.error { border-color: var(--danger); }
+.form-input-count { display: flex; align-items: center; gap: 8px; }
+.form-input-count input { flex: 1; }
+.form-input-count .count { font-size: 12px; color: #999; white-space: nowrap; }
+.form-select { width: 100%; height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 0 8px; font-size: 13px; outline: none; appearance: auto; }
+.form-select:focus { border-color: var(--primary-blue); }
+.form-textarea { width: 100%; min-height: 60px; border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 12px; font-size: 13px; outline: none; resize: vertical; font-family: inherit; }
+.form-textarea:focus { border-color: var(--primary-blue); }
+.form-error { font-size: 12px; color: var(--danger); margin-top: 4px; display: none; }
+.form-error.show { display: block; }
+
+.radio-group { display: flex; gap: 24px; align-items: center; }
+.radio-label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+.radio-label input[type="radio"] { accent-color: var(--primary-blue); }
+
+.rate-input { display: flex; align-items: center; gap: 8px; }
+.rate-input input[type="number"] { width: 80px; height: 32px; border: 1px solid var(--border-color); border-radius: 4px; padding: 0 8px; font-size: 13px; outline: none; text-align: center; }
+.rate-input input[type="number"]:focus { border-color: var(--primary-blue); }
+
+/* Toast */
+.toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); background: var(--white); padding: 10px 24px; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 2000; display: none; align-items: center; gap: 8px; font-size: 14px; }
+.toast.show { display: flex; }
+.toast-success { border-left: 3px solid var(--success); }
+.toast-error { border-left: 3px solid var(--danger); }
+.toast-icon { font-size: 16px; }
+
+/* Highlight animation */
+@keyframes highlightNew {
+    0% { background: #fff7e6; }
+    100% { background: transparent; }
+}
+.highlight-new { animation: highlightNew 2s ease-out; }
+
+.change-badge {
+    display: inline-block; padding: 1px 6px; border-radius: 2px; font-size: 10px; font-weight: 600; margin-left: 6px; vertical-align: middle;
+    background: #ff4d4f; color: #fff;
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+    <div class="sidebar">
+        <div class="sidebar-logo">体验营</div>
+        <div class="menu-group">
+            <div class="menu-group-title">客户管理 ▾</div>
+            <div class="menu-item">客户管理</div>
+            <div class="menu-item">转介绍跟进</div>
+            <div class="menu-item">线索查询</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-group-title">运营工具 ▾</div>
+            <div class="menu-item">专属售卖链接</div>
+        </div>
+        <div class="menu-group">
+            <div class="menu-group-title">配置 ▾</div>
+            <div class="menu-item active">配置投放渠道信息</div>
+            <div class="menu-item">线索投放计划</div>
+            <div class="menu-item">信息流测试账号</div>
+            <div class="menu-item">信息流承接配置</div>
+            <div class="menu-item">加微工具配置</div>
+            <div class="menu-item">渠道获客二维码/链接</div>
+            <div class="menu-item">线索分配设置</div>
+            <div class="menu-item">转介绍海报配置</div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="breadcrumb">配置 / <span>配置投放渠道信息</span></div>
+            <div class="user-info">李莹萍</div>
+        </div>
+
+        <div class="content">
+            <div class="filter-bar">
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>channel:</label>
+                        <input type="text" placeholder="请输入channel" id="filterChannel">
+                    </div>
+                    <div class="filter-item">
+                        <label>渠道:</label>
+                        <select id="filterChannelType">
+                            <option value="">请选择渠道</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>渠道线索等级:</label>
+                        <select id="filterLevel">
+                            <option value="">请选择等级</option>
+                            <option>A级</option>
+                            <option>C级</option>
+                            <option>E级</option>
+                            <option>G级</option>
+                            <option>H级</option>
+                            <option>I级</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <button class="btn btn-primary" onclick="doSearch()">查询</button>
+                        <button class="btn" onclick="doReset()">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="openConfigModal()">配置投放渠道信息</button>
+                <button class="btn btn-success" onclick="openAddChannelModal()">+ 新增渠道<span class="change-badge">新</span></button>
+                <button class="btn">批量修改非服承接人员</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox"></th>
+                            <th>渠道类型</th>
+                            <th>渠道名称</th>
+                            <th>channel</th>
+                            <th>渠道线索等级</th>
+                            <th>渠道预估转化率</th>
+                            <th>渠道备注说明</th>
+                            <th>非服承接人员</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <div class="pagination">
+                    <span id="totalInfo">共 71 条</span>
+                    <div class="page-btn disabled">&lt;</div>
+                    <div class="page-btn active">1</div>
+                    <div class="page-btn">2</div>
+                    <div class="page-btn">3</div>
+                    <div class="page-btn">4</div>
+                    <div class="page-btn">&gt;</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 新增渠道弹窗 -->
+<div class="modal-overlay" id="addChannelModal">
+    <div class="modal" style="width: 420px;">
+        <div class="modal-header">
+            <h3>新增渠道<span class="change-badge">新功能</span></h3>
+            <button class="modal-close" onclick="closeAddChannelModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> 渠道名称:</div>
+                <div class="form-input-count">
+                    <input type="text" class="form-input" id="newChannelName" placeholder="请输入渠道名称" maxlength="50" oninput="updateCharCount()">
+                    <span class="count" id="charCount">0/50</span>
+                </div>
+                <div class="form-error" id="channelNameError">请输入渠道名称</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeAddChannelModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitNewChannel()">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 配置投放渠道信息弹窗 -->
+<div class="modal-overlay" id="configModal">
+    <div class="modal" style="width: 580px;">
+        <div class="modal-header">
+            <h3>投放渠道信息配置</h3>
+            <button class="modal-close" onclick="closeConfigModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> channel:</div>
+                <select class="form-select" id="configChannel">
+                    <option value="">请选择渠道类型</option>
+                </select>
+            </div>
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> 渠道名称:</div>
+                <input type="text" class="form-input" placeholder="请输入渠道名称，最多50个汉字或字符" maxlength="50">
+            </div>
+            <div class="form-item">
+                <div class="form-label">渠道类型:<span class="change-badge">改</span></div>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="channelType" value="existing" checked onchange="toggleChannelTypeName()"> 已有渠道类型
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="channelType" value="new" onchange="toggleChannelTypeName()"> 新增渠道类型
+                    </label>
+                </div>
+            </div>
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> 渠道类型名称:</div>
+                <div id="channelTypeNameWrapper">
+                    <select class="form-select" id="channelTypeNameSelect">
+                        <option value="">请选择渠道类型</option>
+                    </select>
+                    <input type="text" class="form-input" id="channelTypeNameInput" placeholder="请输入新的渠道类型名称" maxlength="50" style="display:none;">
+                </div>
+            </div>
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> 渠道线索等级:</div>
+                <select class="form-select">
+                    <option value="">请选择渠道线索等级</option>
+                    <option>A级</option>
+                    <option>C级</option>
+                    <option>E级</option>
+                    <option>G级</option>
+                    <option>H级</option>
+                    <option>I级</option>
+                </select>
+            </div>
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> 渠道预估转化率:</div>
+                <div class="rate-input">
+                    <input type="number" min="0" max="100" value="0" step="0.01"> % 至
+                    <input type="number" min="0" max="100" value="0" step="0.01"> %
+                </div>
+            </div>
+            <div class="form-item">
+                <div class="form-label">渠道备注说明:</div>
+                <textarea class="form-textarea" placeholder="非必填，最多50个汉字或字符" maxlength="50"></textarea>
+            </div>
+            <div class="form-item">
+                <div class="form-label"><span class="required">*</span> 非服承接人员:</div>
+                <button class="btn">选择员工</button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="closeConfigModal()">取消</button>
+            <button class="btn btn-primary" onclick="closeConfigModal()">提交</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon"></span>
+    <span id="toastMsg"></span>
+</div>
+
+<script>
+const presetChannelTypes = ['小红书', '老用户激活', '洋葱补给站', '内部导流', '私域', '内部合作', '投放'];
+let userAddedChannels = [];
+
+const tagColors = {
+    '小红书': 'tag-red', '老用户激活': 'tag-gray', '洋葱补给站': 'tag-green',
+    '内部导流': 'tag-purple', '私域': 'tag-cyan', '内部合作': 'tag-orange', '投放': 'tag-blue'
+};
+
+const tableData = [
+    { type: '小红书', name: 'xiaohongshu-fufei1', channel: 'xiaohongshu-fufei', level: 'A级', rate: '2%-6%', remark: '', person: '周秋扬' },
+    { type: '小红书', name: '小红书公众号', channel: 'xiaohongshu-gzh', level: 'I级', rate: '1%-2%', remark: '', person: '周秋扬' },
+    { type: '小红书', name: '体验课', channel: 'xiaohongshu-tiyanke', level: 'I级', rate: '1%-2%', remark: '', person: '周秋扬' },
+    { type: '老用户激活', name: '后转', channel: 'houzhuan-0', level: 'G级', rate: '1%-5%', remark: '', person: '周秋扬' },
+    { type: '私域', name: '洋葱补给站9.9', channel: 'xiaohongshu-9.9bujizhan', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '语文素材测试-腾讯', channel: 'tencent-yuedu', level: 'C级', rate: '10%-20%', remark: '阅读品测试-腾讯', person: '周秋扬' },
+    { type: '私域', name: '洋葱补给站', channel: 'xiaohongshu-bujizhan', level: 'I级', rate: '1%-5%', remark: '', person: 'XiaLei' },
+    { type: '投放', name: '语文素材测试', channel: 'douyin-yuedu', level: 'C级', rate: '10%-20%', remark: '阅读品测试', person: '周秋扬' },
+    { type: '投放', name: 'duocai', channel: 'baiduzhibo', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '小红书直接跳转企业', channel: 'xiaohongshusixin-qiwei', level: 'E级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '内部导流', name: '电商198月卡导流', channel: 'dianshang198', level: 'C级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '内部合作', name: '研学托管班引流', channel: 'yanxue-xxdl', level: 'H级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '百度搜索H5', channel: 'baidu_ss', level: 'I级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '抖音+知识地图9.9', channel: 'douyin-zhishiditu', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '内部导流', name: '奥德赛导流0元', channel: 'JC-ADS', level: 'G级', rate: '5%-10%', remark: '继承奥德赛的线索', person: '周秋扬' },
+    { type: '投放', name: '腾讯998', channel: 'tencent-xin2', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '百度998', channel: 'baidu-jiawei', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '腾讯998', channel: 'tencent-xin1', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: 'uc信息流', channel: 'uc', level: 'A级', rate: '10%-20%', remark: '', person: '周秋扬' },
+    { type: '投放', name: '百度搜索', channel: 'baidu-sousuo', level: 'E级', rate: '10%-20%', remark: '', person: '周秋扬' },
+];
+
+const channelOptions = [
+    '360pc','ABhao','JC-ADS','alading','baidu','baidu-jiawei','baidu-qikong','baidu-sousuo',
+    'baidu-xin','baidu_ss','baidudaren','baiduzhibo','benditui-liuzi','benditui-tuangou',
+    'benditui-ziran','dianshang198','dianshang198-xin','dianxiaoCRM','dingding','doudian',
+    'douyin','douyin-benditui','douyin-mianfei','douyin-xiaoxue','douyin-xin','douyin-yuedu',
+    'douyin-zhishiditu','douyin-zhuce','douyinqiyehao-fufei','douyinqiyehao-mianfei','duanxin',
+    'feibiao','feibiao-xin','houzhuan-0','huawei','jingdong','kuaishou','pinduoduo',
+    'recommend','shipinhao1','tencent','tencent-xin','tencent-xin1','tencent-xin2',
+    'tencent-yuedu','tianmao','uc','weibo','xiaohongshu','xiaohongshu-9.9bujizhan',
+    'xiaohongshu-bujizhan','xiaohongshu-fufei','xiaohongshu-gzh','xiaohongshu-tiyanke',
+    'xiaohongshusixin-qiwei','yanxue-xxdl','zhifubao','zhuanjieshao'
+];
+
+function getAllChannelTypes() {
+    return [...presetChannelTypes, ...userAddedChannels];
+}
+
+function getTagClass(type) {
+    return tagColors[type] || 'tag-new';
+}
+
+function renderTable(data) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = data.map((row, i) => `
+        <tr class="${row.isNew ? 'highlight-new' : ''}">
+            <td><input type="checkbox"></td>
+            <td><span class="tag ${getTagClass(row.type)}">${row.type}</span></td>
+            <td>${row.name}</td>
+            <td>${row.channel}</td>
+            <td>${row.level}</td>
+            <td>${row.rate}</td>
+            <td>${row.remark || '—'}</td>
+            <td>${row.person}</td>
+            <td><a href="javascript:void(0)" style="color:var(--primary-blue)">编辑</a></td>
+        </tr>
+    `).join('');
+}
+
+function renderFilterChannelOptions() {
+    const sel = document.getElementById('filterChannelType');
+    const val = sel.value;
+    sel.innerHTML = '<option value="">请选择渠道</option>';
+    const allOpts = [...channelOptions, ...userAddedChannels.map(c => c.toLowerCase().replace(/\s+/g, '-'))].sort();
+    allOpts.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt;
+        o.textContent = opt;
+        sel.appendChild(o);
+    });
+    sel.value = val;
+}
+
+function renderConfigChannelOptions() {
+    const sel = document.getElementById('configChannel');
+    sel.innerHTML = '<option value="">请选择渠道类型</option>';
+    const allOpts = [...channelOptions, ...userAddedChannels.map(c => c.toLowerCase().replace(/\s+/g, '-'))].sort();
+    allOpts.forEach(opt => {
+        const o = document.createElement('option');
+        o.value = opt;
+        o.textContent = opt;
+        sel.appendChild(o);
+    });
+}
+
+function renderChannelTypeNameOptions() {
+    const sel = document.getElementById('channelTypeNameSelect');
+    sel.innerHTML = '<option value="">请选择渠道类型</option>';
+    getAllChannelTypes().forEach(type => {
+        const o = document.createElement('option');
+        o.value = type;
+        o.textContent = type;
+        sel.appendChild(o);
+    });
+}
+
+function toggleChannelTypeName() {
+    const isNew = document.querySelector('input[name="channelType"][value="new"]').checked;
+    document.getElementById('channelTypeNameSelect').style.display = isNew ? 'none' : 'block';
+    document.getElementById('channelTypeNameInput').style.display = isNew ? 'block' : 'none';
+}
+
+function openAddChannelModal() {
+    document.getElementById('addChannelModal').classList.add('show');
+    document.getElementById('newChannelName').value = '';
+    document.getElementById('charCount').textContent = '0/50';
+    document.getElementById('channelNameError').classList.remove('show');
+    document.getElementById('newChannelName').classList.remove('error');
+    document.getElementById('newChannelName').focus();
+}
+
+function closeAddChannelModal() {
+    document.getElementById('addChannelModal').classList.remove('show');
+}
+
+function updateCharCount() {
+    const input = document.getElementById('newChannelName');
+    const count = input.value.length;
+    document.getElementById('charCount').textContent = count + '/50';
+    if (count > 0) {
+        document.getElementById('channelNameError').classList.remove('show');
+        input.classList.remove('error');
+    }
+}
+
+function submitNewChannel() {
+    const input = document.getElementById('newChannelName');
+    const name = input.value.trim();
+
+    if (!name) {
+        document.getElementById('channelNameError').textContent = '请输入渠道名称';
+        document.getElementById('channelNameError').classList.add('show');
+        input.classList.add('error');
+        input.focus();
+        return;
+    }
+
+    const allTypes = getAllChannelTypes();
+    if (allTypes.includes(name)) {
+        document.getElementById('channelNameError').textContent = '该渠道名称已存在，请更换名称';
+        document.getElementById('channelNameError').classList.add('show');
+        input.classList.add('error');
+        input.focus();
+        return;
+    }
+
+    userAddedChannels.push(name);
+
+    closeAddChannelModal();
+    showToast('新增渠道成功', 'success');
+
+    renderFilterChannelOptions();
+    renderChannelTypeNameOptions();
+
+    const newRow = {
+        type: name, name: name + '-test', channel: name.toLowerCase().replace(/\s+/g, '-'),
+        level: 'A级', rate: '10%-20%', remark: '新增渠道', person: '李莹萍', isNew: true
+    };
+    tableData.unshift(newRow);
+    renderTable(tableData);
+    document.getElementById('totalInfo').textContent = '共 ' + (71 + userAddedChannels.length) + ' 条';
+}
+
+function openConfigModal() {
+    document.getElementById('configModal').classList.add('show');
+    renderConfigChannelOptions();
+    renderChannelTypeNameOptions();
+    document.querySelector('input[name="channelType"][value="existing"]').checked = true;
+    toggleChannelTypeName();
+}
+
+function closeConfigModal() {
+    document.getElementById('configModal').classList.remove('show');
+}
+
+function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    const icon = document.getElementById('toastIcon');
+    const msgEl = document.getElementById('toastMsg');
+    toast.className = 'toast show toast-' + type;
+    icon.textContent = type === 'success' ? '✓' : '✗';
+    icon.style.color = type === 'success' ? 'var(--success)' : 'var(--danger)';
+    msgEl.textContent = msg;
+    setTimeout(() => { toast.classList.remove('show'); }, 2500);
+}
+
+function doSearch() {
+    showToast('查询完成', 'success');
+}
+
+function doReset() {
+    document.getElementById('filterChannel').value = '';
+    document.getElementById('filterChannelType').value = '';
+    document.getElementById('filterLevel').value = '';
+    showToast('已重置筛选条件', 'success');
+}
+
+renderTable(tableData);
+renderFilterChannelOptions();
+</script>
+
+</body>
+</html>
