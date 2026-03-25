@@ -506,18 +506,10 @@ function submitNewChannel() {
     userAddedChannels.push(name);
 
     closeAddChannelModal();
-    showToast('新增渠道成功', 'success');
+    showToast('新增渠道成功！可在「配置投放渠道信息」中选择该渠道', 'success');
 
     renderFilterChannelOptions();
     renderChannelTypeNameOptions();
-
-    const newRow = {
-        type: name, name: name + '-test', channel: name.toLowerCase().replace(/\s+/g, '-'),
-        level: 'A级', rate: '10%-20%', remark: '新增渠道', person: '李莹萍', isNew: true
-    };
-    tableData.unshift(newRow);
-    renderTable(tableData);
-    document.getElementById('totalInfo').textContent = '共 ' + (71 + userAddedChannels.length) + ' 条';
 }
 
 function openConfigModal() {
