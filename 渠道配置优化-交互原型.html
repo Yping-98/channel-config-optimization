@@ -267,6 +267,26 @@ tbody tr:hover { background: #f5f5f5; }
     </div>
 </div>
 
+<!-- 二次确认弹窗 -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="width: 400px;">
+        <div class="modal-header">
+            <h3>确认新增渠道</h3>
+            <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+        </div>
+        <div class="modal-body" style="text-align: center; padding: 32px 24px;">
+            <div style="font-size: 36px; margin-bottom: 16px; color: var(--warning);">&#9888;</div>
+            <div style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">请确认渠道名称是否正确：</div>
+            <div style="font-size: 18px; font-weight: 600; color: var(--text-color); padding: 12px 20px; background: #f6f6f6; border-radius: 6px; display: inline-block; min-width: 120px;" id="confirmChannelName"></div>
+            <div style="font-size: 12px; color: #999; margin-top: 12px;">渠道新增后将出现在所有渠道选项中</div>
+        </div>
+        <div class="modal-footer" style="justify-content: center; gap: 12px;">
+            <button class="btn" onclick="closeConfirmModal()">返回修改</button>
+            <button class="btn btn-primary" onclick="doConfirmAddChannel()">确认新增</button>
+        </div>
+    </div>
+</div>
+
 <!-- 配置投放渠道信息弹窗 -->
 <div class="modal-overlay" id="configModal">
     <div class="modal" style="width: 580px;">
@@ -503,8 +523,19 @@ function submitNewChannel() {
         return;
     }
 
+    document.getElementById('confirmChannelName').textContent = name;
+    document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeConfirmModal() {
+    document.getElementById('confirmModal').classList.remove('show');
+}
+
+function doConfirmAddChannel() {
+    const name = document.getElementById('confirmChannelName').textContent;
     userAddedChannels.push(name);
 
+    closeConfirmModal();
     closeAddChannelModal();
     showToast('新增渠道成功！可在「配置投放渠道信息」中选择该渠道', 'success');
 
